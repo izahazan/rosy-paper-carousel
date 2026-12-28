@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rosy Paper Category Carousel</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  background: #F4E9D8;
+}
+
+.carousel-window {
+  width: 100%;
+  height: 380px;
+  overflow: hidden;
+  padding: 30px 0;
+  display: flex;
+  align-items: center;
+}
+
+.carousel-track {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  width: max-content;
+  will-change: transform;
+}
+
+.category-card {
+  width: 260px;
+  height: 300px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  display: flex;
+  align-items: flex-end;
+  padding: 25px;
+  color: #76534D;
+  transition: transform 0.6s ease, opacity 0.6s ease, box-shadow 0.6s ease;
+  transform: scale(0.88);
+  opacity: 0.72;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.category-card.active {
+  transform: scale(1.08);
+  opacity: 1;
+  box-shadow: 0 12px 28px rgba(118,83,77,0.18);
+}
+
+.planners {
+  background-image: url("https://i.postimg.cc/Yvr8Jrhv/MOCKUP-1.jpg");
+}
+
+.ebooks {
+  background-image: url("https://i.postimg.cc/pmWkgWpp/MOCKUP-3.jpg");
+}
+
+.templates {
+  background-image: url("https://i.postimg.cc/QF8SR8HV/MOCKUP-4.jpg");
+}
+
+.lifestyle {
+  background-image: url("https://i.postimg.cc/NKsbWs5M/MOCKUP-5.jpg");
+}
+
+.category-content {
+  background: rgba(244, 233, 216, 0.88);
+  padding: 6px 9px;
+  border-radius: 5px;
+  width: 70%;
+  box-shadow: 0 2px 5px rgba(118,83,77,0.08);
+}
+
+.category-content span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: #76534D;
+}
+
+.category-content h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 34px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  margin: 8px 0;
+  color: #76534D;
+  line-height: 1;
+}
+
+.category-content p {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 0;
+  color: #76534D;
+}
+
+@media (max-width: 600px) {
+  .category-card {
+    width: 220px;
+    height: 270px;
+  }
+
+  .carousel-window {
+    height: 340px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="carousel-window">
+  <div class="carousel-track">
+
+    <div class="category-card planners">
+      <div class="category-content">
+        <span>01</span>
+        <h3>PLANNERS</h3>
+        <p>Plan your days beautifully.</p>
+      </div>
+    </div>
+
+    <div class="category-card ebooks">
+      <div class="category-content">
+        <span>02</span>
+        <h3>E-BOOKS</h3>
+        <p>Ideas worth exploring.</p>
+      </div>
+    </div>
+
+    <div class="category-card templates">
+      <div class="category-content">
+        <span>03</span>
+        <h3>TEMPLATES</h3>
+        <p>Create with ease.</p>
+      </div>
+    </div>
+
+    <div class="category-card lifestyle">
+      <div class="category-content">
+        <span>04</span>
+        <h3>LIFESTYLE</h3>
+        <p>Little things for everyday life.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const track = document.querySelector(".carousel-track");
+const windowBox = document.querySelector(".carousel-window");
+
+const originalCards = Array.from(track.children);
+
+originalCards.forEach(card => {
+  track.appendChild(card.cloneNode(true));
+});
+
+let position = 0;
+let previousTime = null;
+const speed = 45;
+
+function animateCarousel(time) {
+  if (previousTime === null) previousTime = time;
+
+  const delta = (time - previousTime) / 1000;
+  previousTime = time;
+
+  position += speed * delta;
+
+  const loopWidth =
+    track.children[originalCards.length].offsetLeft -
+    track.children[0].offsetLeft;
+
+  if (position >= loopWidth) {
+    position -= loopWidth;
+  }
+
+  track.style.transform = `translateX(-${position}px)`;
+
+  const center =
+    windowBox.getBoundingClientRect().left +
+    windowBox.clientWidth / 2;
+
+  let activeCard = null;
+  let shortestDistance = Infinity;
+
+  Array.from(track.children).forEach(card => {
+    const rect = card.getBoundingClientRect();
+    const cardCenter = rect.left + rect.width / 2;
+    const distance = Math.abs(center - cardCenter);
+
+    if (distance < shortestDistance) {
+      shortestDistance = distance;
+      activeCard = card;
+    }
+  });
+
+  track.querySelectorAll(".category-card").forEach(card => {
+    card.classList.remove("active");
+  });
+
+  if (activeCard) {
+    activeCard.classList.add("active");
+  }
+
+  requestAnimationFrame(animateCarousel);
+}
+
+requestAnimationFrame(animateCarousel);
+</script>
+
+</body>
+</html>
